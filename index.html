@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<title>Dino spēle</title>
+
+<style>
+    body{
+        margin:0;
+        overflow:hidden;
+        background:#f0f0f0;
+    }
+
+    /* Spēles laukums */
+    #game{
+        width: 800px;
+        height:300px;
+        border:2px solid black;
+        margin:50px auto;
+        position:relative;
+        overflow:hidden;
+        background:white;
+    }
+
+    /* Dinozaurs */
+    #dino {
+    width: 40px;
+    height: 40px;
+    position: absolute;
+    left: 50px;
+    bottom: 0;
+
+    background-image: url(images/iVdKq2.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+
+    /* Šķērslis */
+    #cactus {
+    width: 30px;
+    height: 50px;
+    position: absolute;
+    bottom: 0;
+
+    background-image: url(images/861783.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+    #score{
+        text-align:center;
+        font-size:24px;
+        margin-top:20px;
+    }
+</style>
+</head>
+<body>
+
+<div id="score">Punkti: 0</div>
+
+<div id="game">
+    <div id="dino"></div>
+    <div id="cactus"></div>
+</div>
+
+<script>
+
+// Iegūstam HTML elementus
+let dino = document.getElementById("dino");
+let cactus = document.getElementById("cactus");
+let scoreText = document.getElementById("score");
+
+// Punkti
+let score = 0;
+
+// Kaktusa ātrums
+let speed = 5;
+
+// Vai dinozaurs pašlaik lec
+let jumping = false;
+
+// Dinozaura augstums
+let dinoY = 0;
+
+// Kaktusa pozīcija
+let cactusX = 800;
+
+// Lēkšanas funkcija
+function jump() {
+
+    if (jumping) {
+        return;
+    }
+
+    jumping = true;
+
+    let upInterval = setInterval(function () {
+
+        dinoY += 5;
+        dino.style.bottom = dinoY + "px";
+
+        if (dinoY >= 120) {
+
+            clearInterval(upInterval);
+
+            let downInterval = setInterval(function () {
+
+                dinoY -= 5;
+                dino.style.bottom = dinoY + "px";
+
+                if (dinoY <= 0) {
+
+                    dinoY = 0;
+                    jumping = false;
+
+                    clearInterval(downInterval);
+                }
+
+            }, 20);
+
+        }
+
+    }, 20);
+}
+
+// Space taustiņš lēcienam
+document.addEventListener("keydown", function (event) {
+
+    if (event.code === "Space") {
+        jump();
+    }
+
+});
+
+// Galvenais spēles cikls
+setInterval(function () {
+
+    // Kustinām kaktusu
+    cactusX -= speed;
+    cactus.style.left = cactusX + "px";
+
+    // Ja kaktuss izgājis ārpus laukuma
+    if (cactusX < -20) {
+
+        cactusX = 800;
+
+        score++;
+
+        // Ik pēc 5 punktiem palielinām ātrumu
+        if (score % 5 === 0) {
+            speed += 1;
+        }
+
+        scoreText.textContent =
+            "Punkti: " + score +
+            " | Ātrums: " + speed;
+    }
+
+    // Sadursmes pārbaude
+    if (
+        cactusX > 40 &&
+        cactusX < 90 &&
+        dinoY < 50
+    ) {
+
+        alert(
+            "Spēle beigusies!\n" +
+            "Punkti: " + score
+        );
+
+        location.reload();
+    }
+
+}, 20);
+
+</script>
+
+</body>
+</html>
